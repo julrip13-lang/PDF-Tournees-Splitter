@@ -1,0 +1,42 @@
+const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const path = require("path");
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1400,
+    height: 950,
+    minWidth: 1100,
+    minHeight: 750,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  win.loadFile(path.join(__dirname, "../src/index.html"));
+}
+
+app.whenReady().then(() => {
+  ipcMain.handle("choose-folder", async () => {
+    const result = await dialog.showOpenDialog({ properties: ["openDirectory", "createDirectory"] });
+    return result.canceled ? null : result.filePaths[0];
+  });
+  ipcMain.handle("save-pdf", async (_, { suggestedName, bytes, folder }) => {
+    let target = folder;
+    if (!target) {
+      const result = await dialog.showOpenDialog({ properties: ["openDirectory", "createDirectory"] });
+      if (result.canceled) return { canceled: true };
+      target = result.filePaths[0];
+    }
+    const fs = require("fs");
+    const safe = suggestedName.replace(/[<>:"/\\|?*]/g, "_");
+    const filePath = path.join(target, safe);
+    fs.writeFileSync(filePath, Buffer.from(bytes));
+    return { canceled: false, filePath };
+  });
+  createWindow();
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});

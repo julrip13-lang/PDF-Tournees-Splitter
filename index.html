@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Tournées Splitter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>✂️ PDF Tournées Splitter</h1>
+      <p>Découpage automatique des tournées + rapport d'itinéraire</p>
+    </div>
+    <button id="openBtn" class="primary">📄 Ouvrir un PDF</button>
+  </header>
+
+  <main>
+    <section id="dropZone" class="drop">
+      <div class="dropIcon">📥</div>
+      <h2>Glissez-déposez votre PDF ici</h2>
+      <p>ou cliquez sur « Ouvrir un PDF »</p>
+      <input id="fileInput" type="file" accept="application/pdf" hidden>
+    </section>
+
+    <section id="workspace" class="hidden">
+      <div class="toolbar">
+        <div>
+          <strong id="fileName"></strong>
+          <span id="pageCount"></span>
+        </div>
+        <div class="toolbarBtns">
+          <button id="detectBtn">🔎 Détecter les tournées</button>
+          <button id="folderBtn">📁 Choisir le dossier</button>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="pagesPanel">
+          <div class="panelTitle">
+            <h2>Prévisualisation des pages</h2>
+            <span id="hint">Cliquez sur une page pour l'agrandir.</span>
+          </div>
+          <div id="pages" class="pages"></div>
+        </section>
+
+        <aside class="lotsPanel">
+          <h2>Tournées détectées</h2>
+          <div id="lots"></div>
+
+          <div class="destination">
+            <label>Dossier de destination</label>
+            <div id="folderPath">Non sélectionné</div>
+          </div>
+
+          <button id="exportBtn" class="export" disabled>✂️ Exporter les PDF</button>
+          <div id="status"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="../node_modules/pdfjs-dist/build/pdf.min.mjs" type="module"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

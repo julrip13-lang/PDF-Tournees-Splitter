@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, Arial, sans-serif; background: #f4f6f8; color: #18212b; }
+header { height: 82px; padding: 14px 24px; background: white; border-bottom: 1px solid #dce1e6; display:flex; justify-content:space-between; align-items:center; }
+h1 { margin:0; font-size:22px; } header p { margin:4px 0 0; color:#68737e; font-size:13px; }
+button { border:1px solid #ccd3da; background:white; border-radius:8px; padding:10px 14px; cursor:pointer; font-weight:600; }
+button:hover { background:#f0f3f6; }
+.primary, .export { background:#1769e0; color:white; border:0; }
+.primary:hover, .export:hover { background:#1258bd; }
+main { padding: 24px; }
+.drop { max-width:900px; margin:70px auto; padding:70px 30px; border:2px dashed #aeb8c2; border-radius:18px; text-align:center; background:white; cursor:pointer; }
+.drop.drag { border-color:#1769e0; background:#eef5ff; }
+.dropIcon { font-size:48px; } .drop h2 { margin:14px 0 8px; } .drop p { color:#68737e; }
+.hidden { display:none !important; }
+.toolbar { background:white; padding:14px 18px; border:1px solid #dce1e6; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+#pageCount { margin-left:10px; color:#68737e; font-size:13px; }
+.toolbarBtns { display:flex; gap:8px; }
+.layout { display:grid; grid-template-columns: minmax(0, 1fr) 360px; gap:18px; align-items:start; }
+.pagesPanel, .lotsPanel { background:white; border:1px solid #dce1e6; border-radius:10px; padding:16px; }
+.pagesPanel { min-height:680px; }
+.panelTitle { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.panelTitle h2, .lotsPanel h2 { margin:0; font-size:17px; }
+#hint { color:#77818b; font-size:12px; }
+.pages { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:14px; max-height:760px; overflow:auto; padding:4px; }
+.pageCard { position:relative; border:2px solid #e0e4e8; border-radius:8px; padding:7px; background:#fafbfc; }
+.pageCard.selected { border-color:#1769e0; box-shadow:0 0 0 2px #d9e8ff; }
+.pageCard canvas { width:100%; height:auto; display:block; background:white; }
+.pageNum { font-size:12px; font-weight:700; padding:7px 2px 2px; display:flex; justify-content:space-between; }
+.badge { background:#eaf2ff; color:#1769e0; border-radius:999px; padding:2px 7px; font-size:10px; }
+.lot { border:1px solid #dce1e6; border-radius:9px; padding:11px; margin:10px 0; background:#fbfcfd; }
+.lotHead { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.lot input { flex:1; min-width:0; border:1px solid #cfd6dd; border-radius:6px; padding:8px; font-weight:700; }
+.lotPages { color:#5d6873; font-size:12px; line-height:1.5; }
+.lotPages button { padding:3px 6px; font-size:11px; margin-left:5px; }
+.destination { margin:18px 0 12px; }
+.destination label { display:block; font-weight:700; font-size:12px; margin-bottom:6px; }
+#folderPath { border:1px solid #d4dae0; border-radius:7px; padding:9px; font-size:12px; color:#66717c; word-break:break-all; min-height:38px; }
+.export { width:100%; padding:13px; } .export:disabled { opacity:.5; cursor:not-allowed; }
+#status { margin-top:10px; font-size:12px; color:#4e5964; }
+@media (max-width: 1000px) { .layout { grid-template-columns:1fr; } }
