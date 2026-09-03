@@ -1,7 +1,8 @@
-import * as pdfjsLib from "../node_modules/pdfjs-dist/build/pdf.min.mjs";
-import { PDFDocument } from "../node_modules/pdf-lib/dist/pdf-lib.esm.js";
+import * as pdfjsLib from "./node_modules/pdfjs-dist/build/pdf.min.mjs";
+import { PDFDocument } from "./node_modules/pdf-lib/dist/pdf-lib.esm.js";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = "../node_modules/pdfjs-dist/build/pdf.worker.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  new URL("./node_modules/pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).href;
 
 const $ = id => document.getElementById(id);
 let pdfBytes = null, pdfDoc = null, pageImages = [], lots = [], folder = null;
