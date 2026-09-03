@@ -1,8 +1,8 @@
 {
   "name": "pdf-tournees-splitter",
   "version": "1.0.0",
-  "description": "Découpe automatiquement les PDF de tournées et ajoute le rapport d'itinéraire associé.",
-  "main": "electron/main.js",
+  "description": "Découpe automatiquement les PDF de tournées.",
+  "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win --x64"
@@ -18,7 +18,12 @@
   "build": {
     "appId": "fr.carhaix.pdfsplitter",
     "productName": "PDF Tournées Splitter",
-    "files": ["electron/**/*", "src/**/*", "package.json"],
+    "files": [
+      "*.js",
+      "*.html",
+      "*.css",
+      "package.json"
+    ],
     "win": {
       "target": "nsis",
       "artifactName": "PDF-Tournees-Splitter-Setup.exe"
