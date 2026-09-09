@@ -175,30 +175,51 @@ function updateExport() {
 }
 
 async function exportLots() {
-  if (!folder) { alert("Choisissez d'abord un dossier de destination."); return; }
-  $("exportBtn").disabled=true;
+  if (!folder) {
+    alert("Choisissez d'abord un dossier de destination.");
+    return;
+  }
+
+  $("exportBtn").disabled = true;
+
   try {
     const src = await PDFDocument.load(pdfBytes);
-    for (let i=0;i<lots.length;i++) {
-      $("status").textContent = `Export ${i+1}/${lots.length} : ${lots[i].name}…`;
+
+    for (let i = 0; i < lots.length; i++) {
+      $("status").textContent =
+        `Export ${i + 1}/${lots.length} : ${lots[i].name}…`;
+
       const out = await PDFDocument.create();
-      const copied = await out.copyPages(src, lots[i].pages.map(p=>p-1));
-      copied.forEach(p=>out.addPage(p));
+
+      const copied = await out.copyPages(
+        src,
+        lots[i].pages.map(p => p - 1)
+      );
+
+      copied.forEach(p => out.addPage(p));
+
       const bytes = await out.save();
 
-// Conversion explicite pour le transfert Electron
-const bytesArray = Array.from(bytes);
+      // Conversion explicite pour le transfert vers Electron
+      const bytesArray = Array.from(bytes);
 
-await window.pdfApp.savePdf({
-  suggestedName: `${sanitize(lots[i].name)}.pdf`,
-  bytes: bytesArray,
-  folder
-});
-    $("status").textContent = `✓ ${lots.length} PDF exporté(s) dans le dossier choisi.`;
-  } catch(e) {
+      await window.pdfApp.savePdf({
+        suggestedName: `${sanitize(lots[i].name)}.pdf`,
+        bytes: bytesArray,
+        folder
+      });
+    }
+
+    $("status").textContent =
+      `✓ ${lots.length} PDF exporté(s) dans le dossier choisi.`;
+
+  } catch (e) {
     alert("Erreur pendant l'export : " + e.message);
     $("status").textContent = "Export interrompu.";
-  } finally { updateExport(); }
+
+  } finally {
+    updateExport();
+  }
 }
 
 function sanitize(s) { return s.replace(/[<>:"/\\|?*]/g,"_").trim() || "PDF"; }
