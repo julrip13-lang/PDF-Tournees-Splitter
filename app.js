@@ -28,8 +28,15 @@ $("exportBtn").onclick = exportLots;
 async function loadFile(file) {
   try {
     $("status").textContent = "Chargement du PDF…";
-    pdfBytes = new Uint8Array(await file.arrayBuffer());
-    pdfDoc = await pdfjsLib.getDocument({data: pdfBytes}).promise;
+   pdfBytes = new Uint8Array(await file.arrayBuffer());
+
+// Donner une COPIE à PDF.js.
+// On conserve pdfBytes intact pour pdf-lib lors de l'export.
+const pdfJsBytes = new Uint8Array(pdfBytes);
+
+pdfDoc = await pdfjsLib.getDocument({
+  data: pdfJsBytes
+}).promise;
     pageImages = [];
     $("fileName").textContent = file.name;
     $("pageCount").textContent = `• ${pdfDoc.numPages} pages`;
