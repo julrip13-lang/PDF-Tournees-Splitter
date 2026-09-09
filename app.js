@@ -28,11 +28,13 @@ $("exportBtn").onclick = exportLots;
 async function loadFile(file) {
   try {
     $("status").textContent = "Chargement du PDF…";
-   pdfBytes = new Uint8Array(await file.arrayBuffer());
+  const originalBuffer = await file.arrayBuffer();
 
-// Donner une COPIE à PDF.js.
-// On conserve pdfBytes intact pour pdf-lib lors de l'export.
-const pdfJsBytes = new Uint8Array(pdfBytes);
+// Copie indépendante conservée pour pdf-lib
+pdfBytes = new Uint8Array(originalBuffer.slice(0));
+
+// Copie indépendante donnée à PDF.js
+const pdfJsBytes = new Uint8Array(originalBuffer.slice(0));
 
 pdfDoc = await pdfjsLib.getDocument({
   data: pdfJsBytes
