@@ -77,12 +77,18 @@ async function getPageText(n) {
 
 async function detectTours() {
   if (!pdfDoc) return;
-  $("status").textContent = "Analyse des pages et détection des tournées…";
-  const texts = [];
-  for (let i = 1; i <= pdfDoc.numPages; i++) texts.push(await getPageText(i));
 
-    // Liste des tournées reconnues automatiquement.
-  // L'ordre d'apparition dans le PDF est conservé.
+  $("status").textContent = "Analyse des pages et détection des tournées…";
+
+  const texts = [];
+
+  for (let i = 1; i <= pdfDoc.numPages; i++) {
+    texts.push(await getPageText(i));
+  }
+
+  // Liste des tournées reconnues automatiquement.
+  // L'ordre dans cette liste n'a aucune importance :
+  // l'ordre réel du PDF sera conservé.
   const tourNames = [
     "CARHAIX 1",
     "CARHAIX 2",
@@ -99,9 +105,8 @@ async function detectTours() {
     "NANTES 3"
   ];
 
-  const starts = [];
-
-  texts.forEach((text, idx) => {
+  // Détecte la tournée présente sur chaque page.
+  const detectedPages = texts.map((text) => {
     const normalizedText = text
       .toUpperCase()
       .replace(/\s+/g, " ")
@@ -112,36 +117,38 @@ async function detectTours() {
       const re = new RegExp(`\\b${escapedName}\\b`, "i");
 
       if (re.test(normalizedText)) {
-        starts.push({
-          page: idx + 1,
-          name
-        });
-
-        // Une seule tournée par page
-        break;
+        return name;
       }
+    }
+
+    return null;
+  });
+
+  // Création des débuts de tournées.
+  // Une tournée peut apparaître sur plusieurs pages consécutives :
+  // on ne crée donc un nouveau lot que lorsque la tournée détectée change.
+  const starts = [];
+  let previousTour = null;
+
+  detectedPages.forEach((tourName, index) => {
+    if (tourName && tourName !== previousTour) {
+      starts.push({
+        page: index + 1,
+        name: tourName
+      });
+    }
+
+    if (tourName) {
+      previousTour = tourName;
     }
   });
 
-  // On conserve uniquement la première apparition de chaque tournée.
-  const unique = [];
-  const seenNames = new Set();
-
-  for (const s of starts) {
-    if (!seenNames.has(s.name)) {
-      unique.push(s);
-      seenNames.add(s.name);
-    }
-  }
-
-  // L'ordre des tournées reste celui du PDF.
-  unique.sort((a, b) => a.page - b.page);
-
   lots = [];
 
-  for (let i = 0; i < unique.length; i++) {
-    const startPage = unique[i].page;
-    const nextStart = unique[i + 1]?.page ?? (pdfDoc.numPages + 1);
+  // Création des lots à partir des débuts détectés.
+  for (let i = 0; i < starts.length; i++) {
+    const startPage = starts[i].page;
+    const nextStart = starts[i + 1]?.page ?? (pdfDoc.numPages + 1);
 
     const pages = [];
 
@@ -150,23 +157,46 @@ async function detectTours() {
     }
 
     lots.push({
-      name: unique[i].name,
+      name: starts[i].name,
       pages
     });
   }
-    lots = [{ name: "PDF 1", pages: Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1) }];
-    $("status").textContent = "Aucune tournée connue détectée : un lot unique a été créé. Vous pouvez modifier les pages manuellement.";
+
+  // Si aucune tournée connue n'a été détectée,
+  // on conserve le comportement actuel : un seul PDF.
+  if (!lots.length) {
+    lots = [{
+      name: "PDF 1",
+      pages: Array.from(
+        { length: pdfDoc.numPages },
+        (_, i) => i + 1
+      )
+    }];
+
+    $("status").textContent =
+      "Aucune tournée connue détectée : un lot unique a été créé. Vous pouvez modifier les pages manuellement.";
+
   } else {
-    const assigned = new Set(lots.flatMap(l => l.pages));
-    const missing = Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1).filter(p => !assigned.has(p));
-    $("status").textContent = `${lots.length} tournée(s) détectée(s). ${missing.length ? `Pages non affectées : ${missing.join(", ")}. ` : "Toutes les pages sont affectées. "}Vérifiez avant export.`;
+    const assigned = new Set(
+      lots.flatMap(l => l.pages)
+    );
+
+    const missing = Array.from(
+      { length: pdfDoc.numPages },
+      (_, i) => i + 1
+    ).filter(p => !assigned.has(p));
+
+    $("status").textContent =
+      `${lots.length} tournée(s) détectée(s). ` +
+      `${missing.length
+        ? `Pages non affectées : ${missing.join(", ")}. `
+        : "Toutes les pages sont affectées. "
+      }Vérifiez avant export.`;
   }
 
   renderLots();
   updateExport();
 }
-
-function renderLots() {
   const c = $("lots"); c.innerHTML = "";
   lots.forEach((lot, idx) => {
     const div = document.createElement("div"); div.className="lot";
