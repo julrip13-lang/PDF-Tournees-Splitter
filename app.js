@@ -81,38 +81,79 @@ async function detectTours() {
   const texts = [];
   for (let i = 1; i <= pdfDoc.numPages; i++) texts.push(await getPageText(i));
 
-  // Détection générique : chaque première occurrence de CARHAIX N démarre une tournée.
-  // Les occurrences répétées sur les pages suivantes sont considérées comme la suite
-  // de la même tournée. Toutes les pages jusqu'à la prochaine tournée sont conservées,
-  // ce qui inclut automatiquement la page « Rapport d'itinéraire », même lorsqu'elle
-  // est une page image/scannée sans texte extractible (comme dans le PDF exemple).
+    // Liste des tournées reconnues automatiquement.
+  // L'ordre d'apparition dans le PDF est conservé.
+  const tourNames = [
+    "CARHAIX 1",
+    "CARHAIX 2",
+    "CARHAIX 3",
+    "RENNES 1",
+    "RENNES 2",
+    "RENNES 3",
+    "RENNES 4",
+    "RENNES 5",
+    "CAEN",
+    "ANGERS",
+    "NANTES 1",
+    "NANTES 2",
+    "NANTES 3"
+  ];
+
   const starts = [];
-  const re = /\bCARHAIX\s+(\d+)\b/i;
-  texts.forEach((t, idx) => {
-    const m = t.match(re);
-    if (m) starts.push({ page: idx + 1, number: Number(m[1]) });
+
+  texts.forEach((text, idx) => {
+    const normalizedText = text
+      .toUpperCase()
+      .replace(/\s+/g, " ")
+      .trim();
+
+    for (const name of tourNames) {
+      const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`\\b${escapedName}\\b`, "i");
+
+      if (re.test(normalizedText)) {
+        starts.push({
+          page: idx + 1,
+          name
+        });
+
+        // Une seule tournée par page
+        break;
+      }
+    }
   });
 
+  // On conserve uniquement la première apparition de chaque tournée.
   const unique = [];
-  const seenNumbers = new Set();
+  const seenNames = new Set();
+
   for (const s of starts) {
-    if (!seenNumbers.has(s.number)) {
+    if (!seenNames.has(s.name)) {
       unique.push(s);
-      seenNumbers.add(s.number);
+      seenNames.add(s.name);
     }
   }
+
+  // L'ordre des tournées reste celui du PDF.
   unique.sort((a, b) => a.page - b.page);
 
   lots = [];
+
   for (let i = 0; i < unique.length; i++) {
     const startPage = unique[i].page;
     const nextStart = unique[i + 1]?.page ?? (pdfDoc.numPages + 1);
-    const pages = [];
-    for (let p = startPage; p < nextStart; p++) pages.push(p);
-    lots.push({ name: `CARHAIX ${unique[i].number}`, pages });
-  }
 
-  if (!lots.length) {
+    const pages = [];
+
+    for (let p = startPage; p < nextStart; p++) {
+      pages.push(p);
+    }
+
+    lots.push({
+      name: unique[i].name,
+      pages
+    });
+  }
     lots = [{ name: "PDF 1", pages: Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1) }];
     $("status").textContent = "Aucune mention CARHAIX N détectée : un lot unique a été créé. Vous pouvez modifier les pages manuellement.";
   } else {
