@@ -199,8 +199,9 @@ async function exportLots() {
     : "NULL";
 
   console.log("PDF export - en-tête :", header);
-
-  const src = await PDFDocument.load(pdfBytes);
+     
+const srcBytes = new Uint8Array(pdfBytes);
+const src = await PDFDocument.load(srcBytes);
 
     for (let i = 0; i < lots.length; i++) {
       $("status").textContent =
