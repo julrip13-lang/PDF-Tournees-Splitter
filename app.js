@@ -189,7 +189,6 @@ async function exportLots() {
 
   $("exportBtn").disabled = true;
 
-  try {
    try {
   console.log("PDF export - taille :", pdfBytes?.length);
 
