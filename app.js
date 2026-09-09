@@ -155,7 +155,7 @@ async function detectTours() {
     });
   }
     lots = [{ name: "PDF 1", pages: Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1) }];
-    $("status").textContent = "Aucune mention CARHAIX N détectée : un lot unique a été créé. Vous pouvez modifier les pages manuellement.";
+    $("status").textContent = "Aucune tournée connue détectée : un lot unique a été créé. Vous pouvez modifier les pages manuellement.";
   } else {
     const assigned = new Set(lots.flatMap(l => l.pages));
     const missing = Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1).filter(p => !assigned.has(p));
