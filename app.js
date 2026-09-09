@@ -185,8 +185,15 @@ async function exportLots() {
       const copied = await out.copyPages(src, lots[i].pages.map(p=>p-1));
       copied.forEach(p=>out.addPage(p));
       const bytes = await out.save();
-      await window.pdfApp.savePdf({suggestedName: `${sanitize(lots[i].name)}.pdf`, bytes, folder});
-    }
+
+// Conversion explicite pour le transfert Electron
+const bytesArray = Array.from(bytes);
+
+await window.pdfApp.savePdf({
+  suggestedName: `${sanitize(lots[i].name)}.pdf`,
+  bytes: bytesArray,
+  folder
+});
     $("status").textContent = `✓ ${lots.length} PDF exporté(s) dans le dossier choisi.`;
   } catch(e) {
     alert("Erreur pendant l'export : " + e.message);
