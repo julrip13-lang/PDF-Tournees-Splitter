@@ -30,8 +30,8 @@ async function loadFile(file) {
     $("status").textContent = "Chargement du PDF…";
   const originalBuffer = await file.arrayBuffer();
 
-// Copie indépendante conservée pour pdf-lib
-pdfBytes = new Uint8Array(originalBuffer.slice(0));
+// On conserve l'original sous forme d'ArrayBuffer pour pdf-lib
+pdfBytes = originalBuffer;
 
 // Copie indépendante donnée à PDF.js
 const pdfJsBytes = new Uint8Array(originalBuffer.slice(0));
@@ -192,16 +192,15 @@ async function exportLots() {
   $("exportBtn").disabled = true;
 
    try {
-  console.log("PDF export - taille :", pdfBytes?.length);
+  console.log("PDF export - taille :", pdfBytes?.byteLength);
 
-  const header = pdfBytes
-    ? new TextDecoder().decode(pdfBytes.slice(0, 8))
-    : "NULL";
+const header = pdfBytes
+  ? new TextDecoder().decode(new Uint8Array(pdfBytes).slice(0, 8))
+  : "NULL";
 
-  console.log("PDF export - en-tête :", header);
-     
-const srcBytes = new Uint8Array(pdfBytes);
-const src = await PDFDocument.load(srcBytes);
+console.log("PDF export - en-tête :", header);
+
+const src = await PDFDocument.load(pdfBytes);
 
     for (let i = 0; i < lots.length; i++) {
       $("status").textContent =
