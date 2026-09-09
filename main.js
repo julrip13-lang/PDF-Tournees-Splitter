@@ -46,7 +46,11 @@ app.whenReady().then(() => {
     const safeName = suggestedName.replace(/[<>:"/\\|?*]/g, "_");
     const filePath = path.join(target, safeName);
 
-    fs.writeFileSync(filePath, Buffer.from(bytes));
+   const pdfBuffer = Buffer.from(bytes);
+console.log("PDF reçu :", pdfBuffer.length, "octets");
+console.log("En-tête :", pdfBuffer.subarray(0, 8).toString("ascii"));
+
+fs.writeFileSync(filePath, pdfBuffer);
 
     return {
       canceled: false,
