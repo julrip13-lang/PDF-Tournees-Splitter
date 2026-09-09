@@ -197,6 +197,7 @@ async function detectTours() {
   renderLots();
   updateExport();
 }
+function renderLots() {
   const c = $("lots"); c.innerHTML = "";
   lots.forEach((lot, idx) => {
     const div = document.createElement("div"); div.className="lot";
