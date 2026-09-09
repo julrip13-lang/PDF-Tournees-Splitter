@@ -190,7 +190,16 @@ async function exportLots() {
   $("exportBtn").disabled = true;
 
   try {
-    const src = await PDFDocument.load(pdfBytes);
+   try {
+  console.log("PDF export - taille :", pdfBytes?.length);
+
+  const header = pdfBytes
+    ? new TextDecoder().decode(pdfBytes.slice(0, 8))
+    : "NULL";
+
+  console.log("PDF export - en-tête :", header);
+
+  const src = await PDFDocument.load(pdfBytes);
 
     for (let i = 0; i < lots.length; i++) {
       $("status").textContent =
